@@ -3,7 +3,7 @@ dbt_tutorial:
   outputs:
     dev:
       type: postgres
-      host: postgres
+      host: localhost  
       user: dbt_user
       password: dbt_pass
       port: 5432
@@ -13,7 +13,7 @@ dbt_tutorial:
     
     qa:
       type: postgres
-      host: postgres
+      host: localhost
       user: dbt_user
       password: dbt_pass
       port: 5432
@@ -23,7 +23,7 @@ dbt_tutorial:
     
     prod:
       type: postgres
-      host: postgres
+      host: localhost
       user: dbt_user
       password: dbt_pass
       port: 5432
