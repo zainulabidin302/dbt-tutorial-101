@@ -1,0 +1,32 @@
+dbt_tutorial:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: postgres
+      user: dbt_user
+      password: dbt_pass
+      port: 5432
+      dbname: analytics
+      schema: dev
+      threads: 4
+    
+    qa:
+      type: postgres
+      host: postgres
+      user: dbt_user
+      password: dbt_pass
+      port: 5432
+      dbname: analytics
+      schema: qa
+      threads: 4
+    
+    prod:
+      type: postgres
+      host: postgres
+      user: dbt_user
+      password: dbt_pass
+      port: 5432
+      dbname: analytics
+      schema: prod
+      threads: 4

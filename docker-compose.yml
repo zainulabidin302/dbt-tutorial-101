@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: dbt_postgres
+    environment:
+      POSTGRES_USER: dbt_user
+      POSTGRES_PASSWORD: dbt_pass
+      POSTGRES_DB: analytics
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dbt_user"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  dbt:
+    image: ghcr.io/dbt-labs/dbt-postgres:1.7.latest
+    container_name: dbt_core
+    working_dir: /usr/app
+    volumes:
+      - .:/usr/app
+      - ~/.dbt:/root/.dbt
+    environment:
+      DBT_PROFILES_DIR: /usr/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: tail -f /dev/null
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: dbt_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@datumlabs.io
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "8080:80"
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:

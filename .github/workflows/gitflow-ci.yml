@@ -1,0 +1,57 @@
+name: GitFlow CI
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+
+jobs:
+  dbt-test:
+    runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: dbt_user
+          POSTGRES_PASSWORD: dbt_pass
+          POSTGRES_DB: analytics
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dbt
+        run: |
+          pip install dbt-postgres
+
+      - name: Determine target environment
+        id: target
+        run: |
+          if [[ "${{ github.base_ref }}" == "develop" ]]; then
+            echo "target=qa" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.base_ref }}" == "main" ]]; then
+            echo "target=prod" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Run dbt seed
+        run: dbt seed --target ${{ steps.target.outputs.target }} --profiles-dir .
+
+      - name: Run dbt run
+        run: dbt run --target ${{ steps.target.outputs.target }} --profiles-dir .
+
+      - name: Run dbt test
+        run: dbt test --target ${{ steps.target.outputs.target }} --profiles-dir .
