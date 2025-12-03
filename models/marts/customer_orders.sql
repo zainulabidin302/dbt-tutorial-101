@@ -34,3 +34,4 @@ SELECT
     CURRENT_DATE - cs.last_order_date AS days_since_last_order
 FROM customers c
 LEFT JOIN customer_summary cs ON c.customer_id = cs.customer_id
+ORDER BY c.signup_date ASC 
